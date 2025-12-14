@@ -1,0 +1,1504 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Past Master — Logical Map (Interactive)</title>
+<style>
+  :root {
+    --page: #f9f6f0;
+    --page-warm: #f4efe4;
+    --card: #fffdf8;
+    --ink: #1a1612;
+    --ink-soft: #4a433a;
+    --muted: #7a7060;
+    --rule: #d8d0c0;
+    --gold: #b8860b;
+    --gold-dark: #8b6508;
+    --wine: #722f37;
+    --wine-dark: #4a1c22;
+    --copper: #a0522d;
+    --shadow: 0 10px 28px rgba(0,0,0,.10);
+    --shadow-soft: 0 6px 16px rgba(0,0,0,.08);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", Times, serif;
+    color: var(--ink);
+    background: var(--page);
+    line-height: 1.55;
+  }
+
+  header {
+    background: linear-gradient(180deg, var(--wine-dark), #2e0f13);
+    color: #fff;
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid rgba(255,255,255,.12);
+  }
+  header .title {
+    font-size: 20px;
+    letter-spacing: .02em;
+    margin: 0 0 6px 0;
+  }
+  header .subtitle {
+    margin: 0;
+    color: rgba(255,255,255,.82);
+    font-size: 14px;
+  }
+  header .ornament {
+    margin-top: 10px;
+    color: rgba(255,215,160,.9);
+    letter-spacing: .55em;
+    text-align: center;
+    user-select: none;
+  }
+
+  .app {
+    height: calc(100% - 92px);
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 14px;
+    padding: 14px;
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    box-shadow: var(--shadow-soft);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-width: 280px;
+  }
+
+  .panel .panel-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--rule);
+    background: linear-gradient(180deg, #fff, var(--page-warm));
+  }
+
+  .panel .node-id {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .panel h2 {
+    margin: 6px 0 6px 0;
+    font-size: 18px;
+    line-height: 1.25;
+  }
+
+  .chip {
+    display: inline-block;
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: rgba(184,134,11,.10);
+    border: 1px solid rgba(184,134,11,.24);
+    color: var(--gold-dark);
+    margin-top: 6px;
+  }
+
+  .panel .panel-body {
+    padding: 14px 16px;
+    overflow: auto;
+  }
+
+  .panel section {
+    margin: 14px 0;
+  }
+
+  .panel h3 {
+    font-size: 13px;
+    margin: 14px 0 8px;
+    letter-spacing: .02em;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+  }
+
+  .note p {
+    margin: 0 0 10px;
+    color: var(--ink);
+  }
+
+  .note p:last-child { margin-bottom: 0; }
+
+  ul {
+    margin: 0;
+    padding-left: 18px;
+  }
+
+  .linklist {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .linklist li {
+    margin: 6px 0;
+  }
+  .link {
+    display: inline-flex;
+    gap: 8px;
+    align-items: baseline;
+    padding: 6px 8px;
+    border-radius: 10px;
+    border: 1px solid rgba(216,208,192,.9);
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+    user-select: none;
+    text-decoration: none;
+  }
+  .link:hover {
+    border-color: rgba(184,134,11,.45);
+    box-shadow: 0 6px 14px rgba(0,0,0,.06);
+  }
+  .link .k {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--wine);
+    min-width: 2.2em;
+  }
+  .link .t {
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+
+  .prompts li {
+    margin: 6px 0;
+    color: var(--ink-soft);
+  }
+
+  .panel .panel-footer {
+    padding: 12px 16px;
+    border-top: 1px solid var(--rule);
+    background: var(--page-warm);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  button {
+    appearance: none;
+    border: 1px solid rgba(216,208,192,.95);
+    background: #fff;
+    padding: 10px 10px;
+    border-radius: 12px;
+    font: inherit;
+    cursor: pointer;
+  }
+  button:hover {
+    border-color: rgba(184,134,11,.45);
+  }
+  button.primary {
+    border-color: rgba(114,47,55,.35);
+    background: rgba(114,47,55,.08);
+  }
+
+  .stage {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-width: 360px;
+  }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 12px;
+    background: linear-gradient(180deg, #fff, var(--page-warm));
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .toolbar .group {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .toolbar input[type="search"] {
+    width: min(520px, 50vw);
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(216,208,192,.95);
+    background: #fff;
+    font: inherit;
+    outline: none;
+  }
+  .toolbar input[type="search"]:focus {
+    border-color: rgba(184,134,11,.55);
+    box-shadow: 0 0 0 3px rgba(184,134,11,.12);
+  }
+
+  .toolbar .hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-left: auto;
+    display: none;
+  }
+  @media (min-width: 980px) {
+    .toolbar .hint { display: block; }
+  }
+
+  .search-results {
+    position: absolute;
+    top: 56px;
+    left: 12px;
+    width: min(520px, 50vw);
+    background: #fff;
+    border: 1px solid rgba(216,208,192,.95);
+    border-radius: 12px;
+    box-shadow: var(--shadow-soft);
+    overflow: hidden;
+    display: none;
+    z-index: 10;
+  }
+
+  .search-results button {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid rgba(216,208,192,.65);
+    border-radius: 0;
+    text-align: left;
+    padding: 10px 12px;
+    background: #fff;
+  }
+  .search-results button:last-child {
+    border-bottom: none;
+  }
+  .search-results button:hover {
+    background: rgba(184,134,11,.08);
+  }
+  .search-results .row {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+  }
+  .search-results .id {
+    min-width: 2.4em;
+    font-weight: 700;
+    color: var(--wine);
+  }
+  .search-results .txt {
+    color: var(--ink-soft);
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #svgWrap {
+    position: relative;
+    height: 100%;
+    background: var(--page-warm);
+  }
+
+  #svgOverlay {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    background: rgba(255,255,255,.88);
+    border: 1px solid rgba(216,208,192,.95);
+    padding: 8px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    color: var(--muted);
+    box-shadow: var(--shadow-soft);
+    user-select: none;
+  }
+
+  /* --- Graph highlighting --- */
+  svg .node.selected polygon,
+  svg .node.selected path,
+  svg .node.selected ellipse {
+    stroke: var(--gold) !important;
+    stroke-width: 3.2px !important;
+  }
+  svg .node.neighbor polygon,
+  svg .node.neighbor path,
+  svg .node.neighbor ellipse {
+    stroke: rgba(184,134,11,.72) !important;
+    stroke-width: 2.4px !important;
+  }
+  svg .edge.highlight path {
+    stroke: var(--gold) !important;
+    stroke-width: 2.6px !important;
+  }
+  svg .edge.highlight polygon {
+    fill: var(--gold) !important;
+    stroke: var(--gold) !important;
+  }
+  svg.dim-all .node.dim {
+    opacity: .20;
+  }
+  svg.dim-all .edge.dim {
+    opacity: .14;
+  }
+
+  /* Accessibility */
+  .sr-only {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0,0,0,0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+  }
+
+  @media (max-width: 980px) {
+    header {
+      padding-bottom: 10px;
+    }
+    .app {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr;
+      height: auto;
+      min-height: calc(100% - 92px);
+    }
+    .panel {
+      order: 2;
+      height: 55vh;
+    }
+    .stage {
+      order: 1;
+      height: 55vh;
+    }
+    .toolbar input[type="search"] {
+      width: 100%;
+    }
+    .search-results {
+      width: calc(100% - 24px);
+    }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1 class="title">Past Master — Logical Map</h1>
+  <p class="subtitle">An explorable causal + metaphysical structure map (self-contained). Click a node to “enter” it.</p>
+  <div class="ornament">✦ ✦ ✦</div>
+</header>
+
+<div class="app">
+  <aside class="panel" id="panel">
+    <div class="panel-header">
+      <div class="node-id" id="panelNodeId">Select a node</div>
+      <h2 id="panelTitle">Begin anywhere.</h2>
+      <div class="chip" id="panelCategory">—</div>
+    </div>
+
+    <div class="panel-body">
+      <section class="note" id="panelNote">
+        <p>This map is a *logic engine* for the novel: world-rules → instruments → actors → narrative states → recursion.</p>
+        <p>Tip: start at <b>A8</b> (misread utopia) or <b>S0</b> (crisis), then follow arrows.</p>
+      </section>
+
+      <section>
+        <h3>Incoming influences</h3>
+        <ul class="linklist" id="panelIncoming"></ul>
+      </section>
+
+      <section>
+        <h3>Outgoing consequences</h3>
+        <ul class="linklist" id="panelOutgoing"></ul>
+      </section>
+
+      <section>
+        <h3>Prompts</h3>
+        <ul class="prompts" id="panelPrompts"></ul>
+      </section>
+    </div>
+
+    <div class="panel-footer">
+      <button class="primary" id="btnFocus">Center on node</button>
+      <button id="btnFit">Reset view</button>
+    </div>
+  </aside>
+
+  <section class="stage">
+    <div class="toolbar">
+      <div class="group" style="position:relative;">
+        <label class="sr-only" for="search">Search nodes</label>
+        <input id="search" type="search" placeholder="Search… (e.g., A8, Ouden, Ban-the-Beyond, S7)" autocomplete="off" />
+        <div class="search-results" id="searchResults"></div>
+      </div>
+
+      <div class="group">
+        <button id="btnStartA8" title="Jump to A8 (misread Utopia)">A8</button>
+        <button id="btnStartS0" title="Jump to S0 (Crisis)">S0</button>
+        <button id="btnPrev" title="Previous state (S0→S10)">◀</button>
+        <button id="btnNext" title="Next state (S0→S10)">▶</button>
+      </div>
+
+      <div class="hint">Scroll to zoom • Drag empty space to pan • Click nodes to read • Shift+Click: focus</div>
+    </div>
+
+    <div id="svgWrap">
+      <svg
+ viewBox="0.00 0.00 3451.00 1325.90" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" preserveAspectRatio="xMidYMid meet" id="logicSvg" style="width:100%; height:100%; display:block;">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 1321.9)">
+<title>PastMasterLogic</title>
+<polygon fill="white" stroke="transparent" points="-4,4 -4,-1321.9 3447,-1321.9 3447,4 -4,4"/>
+<text text-anchor="middle" x="1721.5" y="-1305.1" font-family="Times,serif" font-size="11.00">Past Master — Logical Map (deep causal &amp; metaphysical structure)</text>
+<g id="clust1" class="cluster">
+<title>cluster_axioms</title>
+<path fill="none" stroke="black" d="M20,-1001.9C20,-1001.9 1335,-1001.9 1335,-1001.9 1341,-1001.9 1347,-1007.9 1347,-1013.9 1347,-1013.9 1347,-1277.9 1347,-1277.9 1347,-1283.9 1341,-1289.9 1335,-1289.9 1335,-1289.9 20,-1289.9 20,-1289.9 14,-1289.9 8,-1283.9 8,-1277.9 8,-1277.9 8,-1013.9 8,-1013.9 8,-1007.9 14,-1001.9 20,-1001.9"/>
+<text text-anchor="middle" x="677.5" y="-1277.1" font-family="Times,serif" font-size="11.00">Axioms / World&#45;Rules</text>
+</g>
+<g id="clust2" class="cluster">
+<title>cluster_actors</title>
+<path fill="none" stroke="black" d="M1161.5,-224.9C1161.5,-224.9 1333.5,-224.9 1333.5,-224.9 1339.5,-224.9 1345.5,-230.9 1345.5,-236.9 1345.5,-236.9 1345.5,-981.9 1345.5,-981.9 1345.5,-987.9 1339.5,-993.9 1333.5,-993.9 1333.5,-993.9 1161.5,-993.9 1161.5,-993.9 1155.5,-993.9 1149.5,-987.9 1149.5,-981.9 1149.5,-981.9 1149.5,-236.9 1149.5,-236.9 1149.5,-230.9 1155.5,-224.9 1161.5,-224.9"/>
+<text text-anchor="middle" x="1247.5" y="-981.1" font-family="Times,serif" font-size="11.00">Primary Actors / Powers</text>
+</g>
+<g id="clust3" class="cluster">
+<title>cluster_instruments</title>
+<path fill="none" stroke="black" d="M1448,-74.9C1448,-74.9 1622,-74.9 1622,-74.9 1628,-74.9 1634,-80.9 1634,-86.9 1634,-86.9 1634,-458.9 1634,-458.9 1634,-464.9 1628,-470.9 1622,-470.9 1622,-470.9 1448,-470.9 1448,-470.9 1442,-470.9 1436,-464.9 1436,-458.9 1436,-458.9 1436,-86.9 1436,-86.9 1436,-80.9 1442,-74.9 1448,-74.9"/>
+<text text-anchor="middle" x="1535" y="-458.1" font-family="Times,serif" font-size="11.00">Control Instruments / Symbols</text>
+</g>
+<g id="clust4" class="cluster">
+<title>cluster_process</title>
+<path fill="none" stroke="black" d="M1461,-858.9C1461,-858.9 3423,-858.9 3423,-858.9 3429,-858.9 3435,-864.9 3435,-870.9 3435,-870.9 3435,-994.9 3435,-994.9 3435,-1000.9 3429,-1006.9 3423,-1006.9 3423,-1006.9 1461,-1006.9 1461,-1006.9 1455,-1006.9 1449,-1000.9 1449,-994.9 1449,-994.9 1449,-870.9 1449,-870.9 1449,-864.9 1455,-858.9 1461,-858.9"/>
+<text text-anchor="middle" x="2442" y="-994.1" font-family="Times,serif" font-size="11.00">Narrative State&#45;Machine</text>
+</g>
+<!-- A1 -->
+<g id="node1" class="node">
+<title>A1</title>
+<polygon fill="none" stroke="black" points="509,-1121.4 360,-1121.4 360,-1058.4 509,-1058.4 509,-1121.4"/>
+<text text-anchor="middle" x="434.5" y="-1109.4" font-family="Times,serif" font-size="10.00">Astrobe Dream:</text>
+<text text-anchor="middle" x="434.5" y="-1098.4" font-family="Times,serif" font-size="10.00">&#39;Finalized Humanity&#39;</text>
+<text text-anchor="middle" x="434.5" y="-1087.4" font-family="Times,serif" font-size="10.00">(perfection = termination)</text>
+<text text-anchor="middle" x="434.5" y="-1076.4" font-family="Times,serif" font-size="10.00">&amp; neatness</text>
+<text text-anchor="middle" x="434.5" y="-1065.4" font-family="Times,serif" font-size="10.00">(no awkward &#39;Beyond&#39;)</text>
+</g>
+<!-- A2 -->
+<g id="node2" class="node">
+<title>A2</title>
+<polygon fill="none" stroke="black" points="702,-1115.9 546,-1115.9 546,-1063.9 702,-1063.9 702,-1115.9"/>
+<text text-anchor="middle" x="624" y="-1103.9" font-family="Times,serif" font-size="10.00">Open Mind regime:</text>
+<text text-anchor="middle" x="624" y="-1092.9" font-family="Times,serif" font-size="10.00">Pandomation + mind&#45;scans</text>
+<text text-anchor="middle" x="624" y="-1081.9" font-family="Times,serif" font-size="10.00">→ no privacy</text>
+<text text-anchor="middle" x="624" y="-1070.9" font-family="Times,serif" font-size="10.00">→ merge minds</text>
+</g>
+<!-- A1&#45;&gt;A2 -->
+<g id="edge2" class="edge">
+<title>A1&#45;&gt;A2</title>
+<path fill="none" stroke="black" d="M509.07,-1089.9C517.86,-1089.9 526.91,-1089.9 535.87,-1089.9"/>
+<polygon fill="black" stroke="black" points="535.94,-1093.4 545.94,-1089.9 535.94,-1086.4 535.94,-1093.4"/>
+</g>
+<!-- A4 -->
+<g id="node4" class="node">
+<title>A4</title>
+<polygon fill="none" stroke="black" points="1023,-1121.4 831,-1121.4 831,-1080.4 1023,-1080.4 1023,-1121.4"/>
+<text text-anchor="middle" x="927" y="-1109.4" font-family="Times,serif" font-size="10.00">Programmed Persons:</text>
+<text text-anchor="middle" x="927" y="-1098.4" font-family="Times,serif" font-size="10.00">manufactured successors</text>
+<text text-anchor="middle" x="927" y="-1087.4" font-family="Times,serif" font-size="10.00">(human&#45;shaped &#39;devils&#39; in houses)</text>
+</g>
+<!-- A2&#45;&gt;A4 -->
+<g id="edge4" class="edge">
+<title>A2&#45;&gt;A4</title>
+<path fill="none" stroke="black" d="M702.12,-1092.72C738.1,-1094.03 781.48,-1095.62 820.44,-1097.04"/>
+<polygon fill="black" stroke="black" points="820.65,-1100.55 830.77,-1097.42 820.91,-1093.56 820.65,-1100.55"/>
+<text text-anchor="middle" x="766.5" y="-1098.7" font-family="Times,serif" font-size="9.00">mind&#45;entry enabled</text>
+</g>
+<!-- A6 -->
+<g id="node6" class="node">
+<title>A6</title>
+<polygon fill="none" stroke="black" points="1014,-1061.9 840,-1061.9 840,-1009.9 1014,-1009.9 1014,-1061.9"/>
+<text text-anchor="middle" x="927" y="-1049.9" font-family="Times,serif" font-size="10.00">Ouden (Nothingness):</text>
+<text text-anchor="middle" x="927" y="-1038.9" font-family="Times,serif" font-size="10.00">vortex (not a static negative)</text>
+<text text-anchor="middle" x="927" y="-1027.9" font-family="Times,serif" font-size="10.00">feeds on dullness/clichés/lies</text>
+<text text-anchor="middle" x="927" y="-1016.9" font-family="Times,serif" font-size="10.00">aims at devolution/annihilation</text>
+</g>
+<!-- A2&#45;&gt;A6 -->
+<g id="edge11" class="edge">
+<title>A2&#45;&gt;A6</title>
+<path fill="none" stroke="black" d="M702.12,-1076.07C740.99,-1069.09 788.49,-1060.57 829.72,-1053.17"/>
+<polygon fill="black" stroke="black" points="830.56,-1056.58 839.79,-1051.37 829.33,-1049.69 830.56,-1056.58"/>
+<text text-anchor="middle" x="766.5" y="-1074.7" font-family="Times,serif" font-size="9.00">dullness/clichés/lies</text>
+</g>
+<!-- I1 -->
+<g id="node22" class="node">
+<title>I1</title>
+<polygon fill="none" stroke="black" points="1620,-442.4 1450,-442.4 1450,-401.4 1620,-401.4 1620,-442.4"/>
+<text text-anchor="middle" x="1535" y="-430.4" font-family="Times,serif" font-size="10.00">Pandomation / mind scanners:</text>
+<text text-anchor="middle" x="1535" y="-419.4" font-family="Times,serif" font-size="10.00">see rooms + minds</text>
+<text text-anchor="middle" x="1535" y="-408.4" font-family="Times,serif" font-size="10.00">(&#39;Open Mind Act&#39;)</text>
+</g>
+<!-- A2&#45;&gt;I1 -->
+<g id="edge3" class="edge">
+<title>A2&#45;&gt;I1</title>
+<path fill="none" stroke="black" d="M695.91,-1063.83C698.03,-1062.28 700.07,-1060.63 702,-1058.9 1016.2,-776.85 787.39,-438.04 1149.5,-220.9 1224.78,-175.76 1271.96,-175.36 1347,-220.9 1420.25,-265.35 1370.14,-337.1 1436,-391.9 1437.59,-393.22 1439.24,-394.49 1440.93,-395.7"/>
+<polygon fill="black" stroke="black" points="1439.47,-398.91 1449.79,-401.29 1443.2,-392.99 1439.47,-398.91"/>
+</g>
+<!-- A3 -->
+<g id="node3" class="node">
+<title>A3</title>
+<polygon fill="none" stroke="black" points="201,-1191.9 16,-1191.9 16,-1139.9 201,-1139.9 201,-1191.9"/>
+<text text-anchor="middle" x="108.5" y="-1179.9" font-family="Times,serif" font-size="10.00">Automated governance:</text>
+<text text-anchor="middle" x="108.5" y="-1168.9" font-family="Times,serif" font-size="10.00">Lawmasters + analysis machines</text>
+<text text-anchor="middle" x="108.5" y="-1157.9" font-family="Times,serif" font-size="10.00">World President rubber&#45;stamps</text>
+<text text-anchor="middle" x="108.5" y="-1146.9" font-family="Times,serif" font-size="10.00">3 vetoes ⇒ death</text>
+</g>
+<!-- I2 -->
+<g id="node23" class="node">
+<title>I2</title>
+<polygon fill="none" stroke="black" points="1619,-312.9 1451,-312.9 1451,-260.9 1619,-260.9 1619,-312.9"/>
+<text text-anchor="middle" x="1535" y="-300.9" font-family="Times,serif" font-size="10.00">Bills + riders + enabling acts:</text>
+<text text-anchor="middle" x="1535" y="-289.9" font-family="Times,serif" font-size="10.00">standardization</text>
+<text text-anchor="middle" x="1535" y="-278.9" font-family="Times,serif" font-size="10.00">benignity</text>
+<text text-anchor="middle" x="1535" y="-267.9" font-family="Times,serif" font-size="10.00">severance</text>
+</g>
+<!-- A3&#45;&gt;I2 -->
+<g id="edge5" class="edge">
+<title>A3&#45;&gt;I2</title>
+<path fill="none" stroke="black" d="M191.7,-1139.64C195.06,-1137 198.19,-1134.09 201,-1130.9 491.96,-799.87 -7.23,-166.9 433.5,-166.9 433.5,-166.9 433.5,-166.9 1248.5,-166.9 1292.78,-166.9 1304.96,-167.98 1347,-181.9 1384.75,-194.41 1400,-193.81 1426,-223.9 1434.64,-233.9 1426.66,-242.56 1436,-251.9 1438.1,-254 1440.33,-255.97 1442.66,-257.82"/>
+<polygon fill="black" stroke="black" points="1440.8,-260.79 1450.99,-263.68 1444.83,-255.06 1440.8,-260.79"/>
+</g>
+<!-- S5 -->
+<g id="node33" class="node">
+<title>S5</title>
+<polygon fill="none" stroke="black" points="2125,-908.4 1970,-908.4 1970,-867.4 2125,-867.4 2125,-908.4"/>
+<text text-anchor="middle" x="2047.5" y="-896.4" font-family="Times,serif" font-size="10.00">S5 Nine&#45;Day King:</text>
+<text text-anchor="middle" x="2047.5" y="-885.4" font-family="Times,serif" font-size="10.00">Open Mind rhetoric</text>
+<text text-anchor="middle" x="2047.5" y="-874.4" font-family="Times,serif" font-size="10.00">Dream enforced as identity</text>
+</g>
+<!-- A3&#45;&gt;S5 -->
+<g id="edge7" class="edge">
+<title>A3&#45;&gt;S5</title>
+<path fill="none" stroke="black" d="M193.33,-1139.65C196.17,-1137.01 198.75,-1134.1 201,-1130.9 231.34,-1087.7 189.18,-224.46 219,-180.9 277.2,-95.87 330.46,-92.9 433.5,-92.9 433.5,-92.9 433.5,-92.9 1090.5,-92.9 1211.38,-92.9 1544.68,10.55 1634,-70.9 1685.78,-118.12 1641.83,-318.1 1663,-384.9 1716.89,-554.96 1748.69,-595.95 1863,-732.9 1906.1,-784.54 1967.74,-832.64 2007.44,-861.16"/>
+<polygon fill="black" stroke="black" points="2005.88,-864.35 2016.06,-867.29 2009.94,-858.64 2005.88,-864.35"/>
+</g>
+<!-- A5 -->
+<g id="node5" class="node">
+<title>A5</title>
+<polygon fill="none" stroke="black" points="1339,-1102.4 1156,-1102.4 1156,-1039.4 1339,-1039.4 1339,-1102.4"/>
+<text text-anchor="middle" x="1247.5" y="-1090.4" font-family="Times,serif" font-size="10.00">Programmed Mechanical Killers:</text>
+<text text-anchor="middle" x="1247.5" y="-1079.4" font-family="Times,serif" font-size="10.00">enforce Dream</text>
+<text text-anchor="middle" x="1247.5" y="-1068.4" font-family="Times,serif" font-size="10.00">hunt &#39;threats&#39;</text>
+<text text-anchor="middle" x="1247.5" y="-1057.4" font-family="Times,serif" font-size="10.00">surrender ends hunt</text>
+<text text-anchor="middle" x="1247.5" y="-1046.4" font-family="Times,serif" font-size="10.00">(patrols of 9)</text>
+</g>
+<!-- A4&#45;&gt;A5 -->
+<g id="edge8" class="edge">
+<title>A4&#45;&gt;A5</title>
+<path fill="none" stroke="black" d="M1023.13,-1091.94C1061.83,-1088.3 1106.59,-1084.08 1145.84,-1080.38"/>
+<polygon fill="black" stroke="black" points="1146.33,-1083.85 1155.96,-1079.43 1145.67,-1076.88 1146.33,-1083.85"/>
+<text text-anchor="middle" x="1089.5" y="-1091.7" font-family="Times,serif" font-size="9.00">deploys enforcement</text>
+</g>
+<!-- S0 -->
+<g id="node28" class="node">
+<title>S0</title>
+<polygon fill="none" stroke="black" points="1598.5,-978.9 1471.5,-978.9 1471.5,-926.9 1598.5,-926.9 1598.5,-978.9"/>
+<text text-anchor="middle" x="1535" y="-966.9" font-family="Times,serif" font-size="10.00">S0 Crisis:</text>
+<text text-anchor="middle" x="1535" y="-955.9" font-family="Times,serif" font-size="10.00">Astrobe sickness</text>
+<text text-anchor="middle" x="1535" y="-944.9" font-family="Times,serif" font-size="10.00">Killers attack Masters</text>
+<text text-anchor="middle" x="1535" y="-933.9" font-family="Times,serif" font-size="10.00">leaders exhausted</text>
+</g>
+<!-- A5&#45;&gt;S0 -->
+<g id="edge9" class="edge">
+<title>A5&#45;&gt;S0</title>
+<path fill="none" stroke="black" d="M1325.01,-1039.28C1367.54,-1021.7 1420.16,-999.95 1461.96,-982.68"/>
+<polygon fill="black" stroke="black" points="1463.34,-985.89 1471.25,-978.84 1460.67,-979.42 1463.34,-985.89"/>
+<text text-anchor="middle" x="1391.5" y="-1028.7" font-family="Times,serif" font-size="9.00">howls / attacks</text>
+</g>
+<!-- A6&#45;&gt;A1 -->
+<g id="edge10" class="edge">
+<title>A6&#45;&gt;A1</title>
+<path fill="none" stroke="black" d="M839.72,-1029.15C762.04,-1025.14 645.17,-1024.26 546,-1044.9 534.59,-1047.28 522.86,-1050.78 511.5,-1054.8"/>
+<polygon fill="black" stroke="black" points="510.23,-1051.54 502.07,-1058.29 512.66,-1058.11 510.23,-1051.54"/>
+<text text-anchor="middle" x="624" y="-1047.7" font-family="Times,serif" font-size="9.00">feeds on closure</text>
+</g>
+<!-- OD -->
+<g id="node21" class="node">
+<title>OD</title>
+<polygon fill="none" stroke="black" points="1274.5,-905.9 1220.5,-905.9 1220.5,-869.9 1274.5,-869.9 1274.5,-905.9"/>
+<text text-anchor="middle" x="1247.5" y="-885.4" font-family="Times,serif" font-size="10.00">Ouden</text>
+</g>
+<!-- A6&#45;&gt;OD -->
+<g id="edge12" class="edge">
+<title>A6&#45;&gt;OD</title>
+<path fill="none" stroke="black" d="M969.54,-1009.86C1013.09,-983.43 1084.14,-942.67 1149.5,-915.9 1169.21,-907.83 1192.06,-901.11 1210.63,-896.28"/>
+<polygon fill="black" stroke="black" points="1211.62,-899.64 1220.46,-893.8 1209.91,-892.85 1211.62,-899.64"/>
+</g>
+<!-- A7 -->
+<g id="node7" class="node">
+<title>A7</title>
+<polygon fill="none" stroke="black" points="198,-1121.4 19,-1121.4 19,-1080.4 198,-1080.4 198,-1121.4"/>
+<text text-anchor="middle" x="108.5" y="-1109.4" font-family="Times,serif" font-size="10.00">Two travel media:</text>
+<text text-anchor="middle" x="108.5" y="-1098.4" font-family="Times,serif" font-size="10.00">Hopp&#45;Equation (space)</text>
+<text text-anchor="middle" x="108.5" y="-1087.4" font-family="Times,serif" font-size="10.00">Chronometanastasis (time&#45;loop)</text>
+</g>
+<!-- I6 -->
+<g id="node27" class="node">
+<title>I6</title>
+<polygon fill="none" stroke="black" points="1626,-124.4 1444,-124.4 1444,-83.4 1626,-83.4 1626,-124.4"/>
+<text text-anchor="middle" x="1535" y="-112.4" font-family="Times,serif" font-size="10.00">Travel tech:</text>
+<text text-anchor="middle" x="1535" y="-101.4" font-family="Times,serif" font-size="10.00">loop/tunnel calibration</text>
+<text text-anchor="middle" x="1535" y="-90.4" font-family="Times,serif" font-size="10.00">Hopp&#45;Equation passage dreams</text>
+</g>
+<!-- A7&#45;&gt;I6 -->
+<g id="edge13" class="edge">
+<title>A7&#45;&gt;I6</title>
+<path fill="none" stroke="black" d="M192.11,-1080.23C195.42,-1077.49 198.42,-1074.4 201,-1070.9 233.74,-1026.56 181.88,-119.65 219,-78.9 283.6,-7.98 337.57,-54.9 433.5,-54.9 433.5,-54.9 433.5,-54.9 1248.5,-54.9 1315.75,-54.9 1390.64,-68.27 1446.84,-81.04"/>
+<polygon fill="black" stroke="black" points="1446.23,-84.49 1456.76,-83.33 1447.8,-77.67 1446.23,-84.49"/>
+</g>
+<!-- A8 -->
+<g id="node8" class="node">
+<title>A8</title>
+<polygon fill="none" stroke="black" points="197,-1261.9 20,-1261.9 20,-1209.9 197,-1209.9 197,-1261.9"/>
+<text text-anchor="middle" x="108.5" y="-1249.9" font-family="Times,serif" font-size="10.00">Utopia misread:</text>
+<text text-anchor="middle" x="108.5" y="-1238.9" font-family="Times,serif" font-size="10.00">More&#39;s satire mistaken</text>
+<text text-anchor="middle" x="108.5" y="-1227.9" font-family="Times,serif" font-size="10.00">for a blueprint</text>
+<text text-anchor="middle" x="108.5" y="-1216.9" font-family="Times,serif" font-size="10.00">→ &#39;Golden&#39; world built too small</text>
+</g>
+<!-- A8&#45;&gt;A1 -->
+<g id="edge1" class="edge">
+<title>A8&#45;&gt;A1</title>
+<path fill="none" stroke="black" d="M179.67,-1209.72C186.91,-1206.82 194.12,-1203.85 201,-1200.9 255.61,-1177.47 316.15,-1148.46 361.76,-1125.98"/>
+<polygon fill="black" stroke="black" points="363.55,-1129 370.97,-1121.43 360.45,-1122.72 363.55,-1129"/>
+<text text-anchor="middle" x="280.5" y="-1194.7" font-family="Times,serif" font-size="9.00">becomes misread program</text>
+</g>
+<!-- A9 -->
+<g id="node9" class="node">
+<title>A9</title>
+<polygon fill="none" stroke="black" points="193.5,-1061.9 23.5,-1061.9 23.5,-1009.9 193.5,-1009.9 193.5,-1061.9"/>
+<text text-anchor="middle" x="108.5" y="-1049.9" font-family="Times,serif" font-size="10.00">Number&#45;logic motif:</text>
+<text text-anchor="middle" x="108.5" y="-1038.9" font-family="Times,serif" font-size="10.00">3 Masters / 9 Killers / 9 snakes</text>
+<text text-anchor="middle" x="108.5" y="-1027.9" font-family="Times,serif" font-size="10.00">Nine&#45;Day King</text>
+<text text-anchor="middle" x="108.5" y="-1016.9" font-family="Times,serif" font-size="10.00">(closure + recursion)</text>
+</g>
+<!-- A9&#45;&gt;S5 -->
+<g id="edge15" class="edge">
+<title>A9&#45;&gt;S5</title>
+<path fill="none" stroke="black" stroke-dasharray="1,5" d="M110.42,-1009.72C115.97,-859 147.18,-106.25 219,-35.9 287.37,31.07 337.79,-16.9 433.5,-16.9 433.5,-16.9 433.5,-16.9 1392.5,-16.9 1500.36,-16.9 1549.27,25.85 1634,-40.9 1876.91,-232.26 1657.23,-467.07 1863,-697.9 1892.23,-730.69 1919.78,-711.04 1952,-740.9 1963.69,-751.73 1961.61,-758.36 1970,-771.9 1988.58,-801.91 2010.91,-835.5 2026.64,-858.79"/>
+<polygon fill="black" stroke="black" points="2023.81,-860.86 2032.32,-867.18 2029.61,-856.93 2023.81,-860.86"/>
+<text text-anchor="middle" x="1089.5" y="-19.7" font-family="Times,serif" font-size="9.00">structural echo</text>
+</g>
+<!-- TM -->
+<g id="node10" class="node">
+<title>TM</title>
+<polygon fill="none" stroke="black" points="1317.5,-851.4 1177.5,-851.4 1177.5,-788.4 1317.5,-788.4 1317.5,-851.4"/>
+<text text-anchor="middle" x="1247.5" y="-839.4" font-family="Times,serif" font-size="10.00">Thomas More:</text>
+<text text-anchor="middle" x="1247.5" y="-828.4" font-family="Times,serif" font-size="10.00">imported &#39;Past Master&#39;</text>
+<text text-anchor="middle" x="1247.5" y="-817.4" font-family="Times,serif" font-size="10.00">becomes Nine&#45;Day King</text>
+<text text-anchor="middle" x="1247.5" y="-806.4" font-family="Times,serif" font-size="10.00">revolts: won&#39;t sign</text>
+<text text-anchor="middle" x="1247.5" y="-795.4" font-family="Times,serif" font-size="10.00">Ban&#45;the&#45;Beyond</text>
+</g>
+<!-- S3 -->
+<g id="node31" class="node">
+<title>S3</title>
+<polygon fill="none" stroke="black" points="1613,-908.4 1457,-908.4 1457,-867.4 1613,-867.4 1613,-908.4"/>
+<text text-anchor="middle" x="1535" y="-896.4" font-family="Times,serif" font-size="10.00">S3 Arrival + first diagnosis:</text>
+<text text-anchor="middle" x="1535" y="-885.4" font-family="Times,serif" font-size="10.00">Cathead/Barrio</text>
+<text text-anchor="middle" x="1535" y="-874.4" font-family="Times,serif" font-size="10.00">Ouden visitation</text>
+</g>
+<!-- TM&#45;&gt;S3 -->
+<g id="edge23" class="edge">
+<title>TM&#45;&gt;S3</title>
+<path fill="none" stroke="black" d="M1317.61,-836.36C1356.57,-845.64 1405.61,-857.32 1447.14,-867.21"/>
+<polygon fill="black" stroke="black" points="1446.44,-870.64 1456.98,-869.56 1448.06,-863.84 1446.44,-870.64"/>
+</g>
+<!-- PA -->
+<g id="node11" class="node">
+<title>PA</title>
+<polygon fill="none" stroke="black" points="1331,-597.9 1164,-597.9 1164,-545.9 1331,-545.9 1331,-597.9"/>
+<text text-anchor="middle" x="1247.5" y="-585.9" font-family="Times,serif" font-size="10.00">Paul:</text>
+<text text-anchor="middle" x="1247.5" y="-574.9" font-family="Times,serif" font-size="10.00">irregular pilot + time&#45;traveler</text>
+<text text-anchor="middle" x="1247.5" y="-563.9" font-family="Times,serif" font-size="10.00">prey of Killers</text>
+<text text-anchor="middle" x="1247.5" y="-552.9" font-family="Times,serif" font-size="10.00">fetches More</text>
+</g>
+<!-- S2 -->
+<g id="node30" class="node">
+<title>S2</title>
+<polygon fill="none" stroke="black" points="3427,-908.4 3291,-908.4 3291,-867.4 3427,-867.4 3427,-908.4"/>
+<text text-anchor="middle" x="3359" y="-896.4" font-family="Times,serif" font-size="10.00">S2 Recruitment:</text>
+<text text-anchor="middle" x="3359" y="-885.4" font-family="Times,serif" font-size="10.00">Paul time&#45;travels</text>
+<text text-anchor="middle" x="3359" y="-874.4" font-family="Times,serif" font-size="10.00">Chelsea → More agrees</text>
+</g>
+<!-- PA&#45;&gt;S2 -->
+<g id="edge21" class="edge">
+<title>PA&#45;&gt;S2</title>
+<path fill="none" stroke="black" d="M1331.25,-551.21C1409.33,-531.65 1529.66,-501.43 1634,-474.9 1755.19,-444.09 1781.46,-404.9 1906.5,-404.9 1906.5,-404.9 1906.5,-404.9 3070,-404.9 3281.43,-404.9 3341.24,-750.55 3354.65,-857.04"/>
+<polygon fill="black" stroke="black" points="3351.2,-857.64 3355.88,-867.15 3358.15,-856.8 3351.2,-857.64"/>
+</g>
+<!-- K -->
+<g id="node12" class="node">
+<title>K</title>
+<polygon fill="none" stroke="black" points="1307.5,-770.4 1187.5,-770.4 1187.5,-729.4 1307.5,-729.4 1307.5,-770.4"/>
+<text text-anchor="middle" x="1247.5" y="-758.4" font-family="Times,serif" font-size="10.00">Cosmos Kingmaker:</text>
+<text text-anchor="middle" x="1247.5" y="-747.4" font-family="Times,serif" font-size="10.00">wealth/power spider</text>
+<text text-anchor="middle" x="1247.5" y="-736.4" font-family="Times,serif" font-size="10.00">protects Dream</text>
+</g>
+<!-- S1 -->
+<g id="node29" class="node">
+<title>S1</title>
+<polygon fill="none" stroke="black" points="1826.5,-967.4 1681.5,-967.4 1681.5,-926.4 1826.5,-926.4 1826.5,-967.4"/>
+<text text-anchor="middle" x="1754" y="-955.4" font-family="Times,serif" font-size="10.00">S1 Decision:</text>
+<text text-anchor="middle" x="1754" y="-944.4" font-family="Times,serif" font-size="10.00">import a dead Earth man</text>
+<text text-anchor="middle" x="1754" y="-933.4" font-family="Times,serif" font-size="10.00">for a new symbol</text>
+</g>
+<!-- K&#45;&gt;S1 -->
+<g id="edge17" class="edge">
+<title>K&#45;&gt;S1</title>
+<path fill="none" stroke="black" d="M1307.6,-767.07C1320.64,-771.09 1334.34,-775.49 1347,-779.9 1387.14,-793.88 1395.35,-802.48 1436,-814.9 1522.21,-841.25 1563.14,-803.18 1634,-858.9 1656.97,-876.96 1640.9,-898.79 1663,-917.9 1665.9,-920.41 1669.03,-922.7 1672.31,-924.8"/>
+<polygon fill="black" stroke="black" points="1670.88,-928.01 1681.3,-929.9 1674.33,-921.92 1670.88,-928.01"/>
+</g>
+<!-- S7 -->
+<g id="node35" class="node">
+<title>S7</title>
+<polygon fill="none" stroke="black" points="2556,-902.9 2410,-902.9 2410,-866.9 2556,-866.9 2556,-902.9"/>
+<text text-anchor="middle" x="2483" y="-887.9" font-family="Times,serif" font-size="10.00">S7 Ban&#45;the&#45;Beyond fight:</text>
+<text text-anchor="middle" x="2483" y="-876.9" font-family="Times,serif" font-size="10.00">vetoes + pressure</text>
+</g>
+<!-- K&#45;&gt;S7 -->
+<g id="edge33" class="edge">
+<title>K&#45;&gt;S7</title>
+<path fill="none" stroke="black" d="M1307.67,-732.67C1320.64,-728.84 1334.3,-724.77 1347,-720.9 1386.67,-708.82 1395.42,-701.44 1436,-692.9 1641.87,-649.57 1696.12,-640.9 1906.5,-640.9 1906.5,-640.9 1906.5,-640.9 2267.5,-640.9 2381.54,-640.9 2449.24,-793.1 2472.67,-857.09"/>
+<polygon fill="black" stroke="black" points="2469.39,-858.32 2476.05,-866.56 2475.98,-855.97 2469.39,-858.32"/>
+<text text-anchor="middle" x="1907.5" y="-643.7" font-family="Times,serif" font-size="9.00">pressures</text>
+</g>
+<!-- PR -->
+<g id="node13" class="node">
+<title>PR</title>
+<polygon fill="none" stroke="black" points="1310,-711.4 1185,-711.4 1185,-670.4 1310,-670.4 1310,-711.4"/>
+<text text-anchor="middle" x="1247.5" y="-699.4" font-family="Times,serif" font-size="10.00">Peter Proctor:</text>
+<text text-anchor="middle" x="1247.5" y="-688.4" font-family="Times,serif" font-size="10.00">manipulator</text>
+<text text-anchor="middle" x="1247.5" y="-677.4" font-family="Times,serif" font-size="10.00">programming insider</text>
+</g>
+<!-- PR&#45;&gt;S1 -->
+<g id="edge18" class="edge">
+<title>PR&#45;&gt;S1</title>
+<path fill="none" stroke="black" d="M1310.4,-707.34C1413.42,-735.21 1611.1,-791.02 1634,-814.9 1666.91,-849.23 1630,-883.65 1663,-917.9 1665.87,-920.88 1669.04,-923.54 1672.43,-925.94"/>
+<polygon fill="black" stroke="black" points="1670.9,-929.11 1681.25,-931.35 1674.55,-923.14 1670.9,-929.11"/>
+</g>
+<!-- PR&#45;&gt;S7 -->
+<g id="edge34" class="edge">
+<title>PR&#45;&gt;S7</title>
+<path fill="none" stroke="black" d="M1310.17,-673.73C1404.24,-648.12 1579.46,-602.9 1644,-602.9 1644,-602.9 1644,-602.9 2267.5,-602.9 2330.76,-602.9 2354.1,-621.25 2392,-671.9 2436,-730.69 2463.07,-814.22 2474.94,-857.11"/>
+<polygon fill="black" stroke="black" points="2471.59,-858.11 2477.57,-866.86 2478.34,-856.29 2471.59,-858.11"/>
+</g>
+<!-- F -->
+<g id="node14" class="node">
+<title>F</title>
+<polygon fill="none" stroke="black" points="1320,-473.4 1175,-473.4 1175,-432.4 1320,-432.4 1320,-473.4"/>
+<text text-anchor="middle" x="1247.5" y="-461.4" font-family="Times,serif" font-size="10.00">Fabian Foreman:</text>
+<text text-anchor="middle" x="1247.5" y="-450.4" font-family="Times,serif" font-size="10.00">subverter within Masters</text>
+<text text-anchor="middle" x="1247.5" y="-439.4" font-family="Times,serif" font-size="10.00">uses martyrdom as seed</text>
+</g>
+<!-- F&#45;&gt;S1 -->
+<g id="edge19" class="edge">
+<title>F&#45;&gt;S1</title>
+<path fill="none" stroke="black" d="M1320.16,-467.08C1329.85,-471.1 1339.15,-476.27 1347,-482.9 1354.59,-489.31 1351.11,-494.9 1357,-502.9 1385.87,-542.15 1394.88,-552.76 1436,-578.9 1515.55,-629.47 1576.43,-580.27 1634,-654.9 1642.98,-666.54 1653.71,-906.51 1663,-917.9 1665.8,-921.34 1669.01,-924.37 1672.52,-927.04"/>
+<polygon fill="black" stroke="black" points="1670.88,-930.15 1681.17,-932.67 1674.69,-924.28 1670.88,-930.15"/>
+</g>
+<!-- S9 -->
+<g id="node37" class="node">
+<title>S9</title>
+<polygon fill="none" stroke="black" points="2938,-918.9 2798,-918.9 2798,-866.9 2938,-866.9 2938,-918.9"/>
+<text text-anchor="middle" x="2868" y="-906.9" font-family="Times,serif" font-size="10.00">S9 Reaction / seed:</text>
+<text text-anchor="middle" x="2868" y="-895.9" font-family="Times,serif" font-size="10.00">&#39;foul murder&#39; triggers</text>
+<text text-anchor="middle" x="2868" y="-884.9" font-family="Times,serif" font-size="10.00">rediscovery of humanity</text>
+<text text-anchor="middle" x="2868" y="-873.9" font-family="Times,serif" font-size="10.00">(world reboot attempt)</text>
+</g>
+<!-- F&#45;&gt;S9 -->
+<g id="edge38" class="edge">
+<title>F&#45;&gt;S9</title>
+<path fill="none" stroke="black" d="M1320,-463.28C1354.9,-467.83 1397.55,-472.65 1436,-474.9 1523.85,-480.04 1546.15,-480.04 1634,-474.9 1755.74,-467.78 1784.56,-442.9 1906.5,-442.9 1906.5,-442.9 1906.5,-442.9 2647,-442.9 2830.7,-442.9 2861.03,-749.31 2866.02,-856.45"/>
+<polygon fill="black" stroke="black" points="2862.54,-856.92 2866.45,-866.76 2869.53,-856.63 2862.54,-856.92"/>
+<text text-anchor="middle" x="2160.5" y="-445.7" font-family="Times,serif" font-size="9.00">intends</text>
+</g>
+<!-- LM -->
+<g id="node15" class="node">
+<title>LM</title>
+<polygon fill="none" stroke="black" points="1308,-651.9 1187,-651.9 1187,-615.9 1308,-615.9 1308,-651.9"/>
+<text text-anchor="middle" x="1247.5" y="-636.9" font-family="Times,serif" font-size="10.00">Lawmasters (101)</text>
+<text text-anchor="middle" x="1247.5" y="-625.9" font-family="Times,serif" font-size="10.00">+ analysis machines</text>
+</g>
+<!-- PP -->
+<g id="node16" class="node">
+<title>PP</title>
+<polygon fill="none" stroke="black" points="1322,-284.9 1173,-284.9 1173,-232.9 1322,-232.9 1322,-284.9"/>
+<text text-anchor="middle" x="1247.5" y="-272.9" font-family="Times,serif" font-size="10.00">Programmed Persons:</text>
+<text text-anchor="middle" x="1247.5" y="-261.9" font-family="Times,serif" font-size="10.00">Pottscamp, Northprophet,</text>
+<text text-anchor="middle" x="1247.5" y="-250.9" font-family="Times,serif" font-size="10.00">&amp; other entities</text>
+<text text-anchor="middle" x="1247.5" y="-239.9" font-family="Times,serif" font-size="10.00">(&#39;real Circle of Masters&#39;)</text>
+</g>
+<!-- PP&#45;&gt;S7 -->
+<g id="edge32" class="edge">
+<title>PP&#45;&gt;S7</title>
+<path fill="none" stroke="black" d="M1322.01,-276.95C1331.16,-281.42 1339.81,-286.98 1347,-293.9 1355.63,-302.2 1352.07,-308 1357,-318.9 1389.02,-389.72 1379.41,-421.63 1436,-474.9 1509.34,-543.94 1543.27,-564.9 1644,-564.9 1644,-564.9 1644,-564.9 2267.5,-564.9 2329.12,-564.9 2354.39,-577.09 2392,-625.9 2447.34,-697.72 2470.15,-806.03 2478.2,-856.78"/>
+<polygon fill="black" stroke="black" points="2474.75,-857.34 2479.71,-866.71 2481.67,-856.29 2474.75,-857.34"/>
+<text text-anchor="middle" x="1907.5" y="-567.7" font-family="Times,serif" font-size="9.00">demands signature</text>
+</g>
+<!-- PK -->
+<g id="node17" class="node">
+<title>PK</title>
+<polygon fill="none" stroke="black" points="1337.5,-527.9 1157.5,-527.9 1157.5,-491.9 1337.5,-491.9 1337.5,-527.9"/>
+<text text-anchor="middle" x="1247.5" y="-507.4" font-family="Times,serif" font-size="10.00">Programmed Mechanical Killers</text>
+</g>
+<!-- RR -->
+<g id="node18" class="node">
+<title>RR</title>
+<polygon fill="none" stroke="black" points="1303.5,-965.4 1191.5,-965.4 1191.5,-924.4 1303.5,-924.4 1303.5,-965.4"/>
+<text text-anchor="middle" x="1247.5" y="-953.4" font-family="Times,serif" font-size="10.00">Rimrock (ansel):</text>
+<text text-anchor="middle" x="1247.5" y="-942.4" font-family="Times,serif" font-size="10.00">telemind warnings</text>
+<text text-anchor="middle" x="1247.5" y="-931.4" font-family="Times,serif" font-size="10.00">outsider/insider</text>
+</g>
+<!-- RR&#45;&gt;S3 -->
+<g id="edge24" class="edge">
+<title>RR&#45;&gt;S3</title>
+<path fill="none" stroke="black" d="M1303.55,-933.91C1344.24,-925.79 1400.46,-914.56 1447.18,-905.23"/>
+<polygon fill="black" stroke="black" points="1447.88,-908.66 1457,-903.27 1446.51,-901.8 1447.88,-908.66"/>
+<text text-anchor="middle" x="1391.5" y="-925.7" font-family="Times,serif" font-size="9.00">warns</text>
+</g>
+<!-- CH -->
+<g id="node19" class="node">
+<title>CH</title>
+<polygon fill="none" stroke="black" points="1310,-414.4 1185,-414.4 1185,-373.4 1310,-373.4 1310,-414.4"/>
+<text text-anchor="middle" x="1247.5" y="-402.4" font-family="Times,serif" font-size="10.00">Cathead &amp; Barrio:</text>
+<text text-anchor="middle" x="1247.5" y="-391.4" font-family="Times,serif" font-size="10.00">outlander poverty</text>
+<text text-anchor="middle" x="1247.5" y="-380.4" font-family="Times,serif" font-size="10.00">resistance + feral life</text>
+</g>
+<!-- ALL -->
+<g id="node20" class="node">
+<title>ALL</title>
+<polygon fill="none" stroke="black" points="1320,-354.9 1175,-354.9 1175,-302.9 1320,-302.9 1320,-354.9"/>
+<text text-anchor="middle" x="1247.5" y="-342.9" font-family="Times,serif" font-size="10.00">Allies / catalysts:</text>
+<text text-anchor="middle" x="1247.5" y="-331.9" font-family="Times,serif" font-size="10.00">Battersea, Shanty, Adam,</text>
+<text text-anchor="middle" x="1247.5" y="-320.9" font-family="Times,serif" font-size="10.00">Walter Copperhead,</text>
+<text text-anchor="middle" x="1247.5" y="-309.9" font-family="Times,serif" font-size="10.00">Evita, Metropolitan</text>
+</g>
+<!-- OD&#45;&gt;S3 -->
+<g id="edge25" class="edge">
+<title>OD&#45;&gt;S3</title>
+<path fill="none" stroke="black" d="M1274.59,-887.9C1313.24,-887.9 1387.5,-887.9 1446.7,-887.9"/>
+<polygon fill="black" stroke="black" points="1446.82,-891.4 1456.82,-887.9 1446.82,-884.4 1446.82,-891.4"/>
+<text text-anchor="middle" x="1391.5" y="-890.7" font-family="Times,serif" font-size="9.00">visitation</text>
+</g>
+<!-- S6 -->
+<g id="node34" class="node">
+<title>S6</title>
+<polygon fill="none" stroke="black" points="2337,-908.4 2196,-908.4 2196,-867.4 2337,-867.4 2337,-908.4"/>
+<text text-anchor="middle" x="2266.5" y="-896.4" font-family="Times,serif" font-size="10.00">S6 Takeover recognized:</text>
+<text text-anchor="middle" x="2266.5" y="-885.4" font-family="Times,serif" font-size="10.00">nightmares; riders grow</text>
+<text text-anchor="middle" x="2266.5" y="-874.4" font-family="Times,serif" font-size="10.00">&#39;cat&#45;castles&#39; build</text>
+</g>
+<!-- I2&#45;&gt;S6 -->
+<g id="edge6" class="edge">
+<title>I2&#45;&gt;S6</title>
+<path fill="none" stroke="black" d="M1619.28,-307.81C1624.89,-311.73 1629.92,-316.38 1634,-321.9 1648.48,-341.49 1630.94,-520.34 1644,-540.9 1726.96,-671.44 1816.91,-627.58 1952,-702.9 2050.18,-757.65 2163.27,-825.63 2223.15,-862.02"/>
+<polygon fill="black" stroke="black" points="2221.59,-865.16 2231.95,-867.37 2225.22,-859.18 2221.59,-865.16"/>
+</g>
+<!-- I3 -->
+<g id="node24" class="node">
+<title>I3</title>
+<polygon fill="none" stroke="black" points="1604,-242.4 1466,-242.4 1466,-201.4 1604,-201.4 1604,-242.4"/>
+<text text-anchor="middle" x="1535" y="-230.4" font-family="Times,serif" font-size="10.00">Ban&#45;the&#45;Beyond clause:</text>
+<text text-anchor="middle" x="1535" y="-219.4" font-family="Times,serif" font-size="10.00">forbid even shadow</text>
+<text text-anchor="middle" x="1535" y="-208.4" font-family="Times,serif" font-size="10.00">of transcendent</text>
+</g>
+<!-- I3&#45;&gt;S7 -->
+<g id="edge31" class="edge">
+<title>I3&#45;&gt;S7</title>
+<path fill="none" stroke="black" d="M1604.47,-230.98C1615.92,-235.52 1626.5,-242.18 1634,-251.9 1650.51,-273.29 1627.36,-473.61 1644,-494.9 1675.08,-534.69 1702.51,-526.9 1753,-526.9 1753,-526.9 1753,-526.9 2267.5,-526.9 2323.85,-526.9 2350.73,-512.53 2392,-550.9 2437.29,-593.01 2467.95,-783.49 2478.22,-856.4"/>
+<polygon fill="black" stroke="black" points="2474.8,-857.23 2479.63,-866.66 2481.73,-856.28 2474.8,-857.23"/>
+<text text-anchor="middle" x="2047.5" y="-529.7" font-family="Times,serif" font-size="9.00">the clause</text>
+</g>
+<!-- I4 -->
+<g id="node25" class="node">
+<title>I4</title>
+<polygon fill="none" stroke="black" points="1593,-382.9 1477,-382.9 1477,-330.9 1593,-330.9 1593,-382.9"/>
+<text text-anchor="middle" x="1535" y="-370.9" font-family="Times,serif" font-size="10.00">Spectacle / naming:</text>
+<text text-anchor="middle" x="1535" y="-359.9" font-family="Times,serif" font-size="10.00">Convocation Hall</text>
+<text text-anchor="middle" x="1535" y="-348.9" font-family="Times,serif" font-size="10.00">Trumpets</text>
+<text text-anchor="middle" x="1535" y="-337.9" font-family="Times,serif" font-size="10.00">&#39;Past Master&#39; myth</text>
+</g>
+<!-- S4 -->
+<g id="node32" class="node">
+<title>S4</title>
+<polygon fill="none" stroke="black" points="1845,-908.4 1663,-908.4 1663,-867.4 1845,-867.4 1845,-908.4"/>
+<text text-anchor="middle" x="1754" y="-896.4" font-family="Times,serif" font-size="10.00">S4 Symbol fabrication:</text>
+<text text-anchor="middle" x="1754" y="-885.4" font-family="Times,serif" font-size="10.00">Convocation spectacle</text>
+<text text-anchor="middle" x="1754" y="-874.4" font-family="Times,serif" font-size="10.00">More presented as &#39;Past Master&#39;</text>
+</g>
+<!-- I4&#45;&gt;S4 -->
+<g id="edge26" class="edge">
+<title>I4&#45;&gt;S4</title>
+<path fill="none" stroke="black" d="M1593.12,-365.64C1608.84,-370.92 1624.24,-379.38 1634,-392.9 1644.44,-407.37 1640.77,-696.35 1644,-713.9 1654.64,-771.75 1696.85,-827.32 1725.51,-859.51"/>
+<polygon fill="black" stroke="black" points="1723.17,-862.13 1732.48,-867.18 1728.35,-857.42 1723.17,-862.13"/>
+</g>
+<!-- I5 -->
+<g id="node26" class="node">
+<title>I5</title>
+<polygon fill="none" stroke="black" points="1594.5,-183.4 1475.5,-183.4 1475.5,-142.4 1594.5,-142.4 1594.5,-183.4"/>
+<text text-anchor="middle" x="1535" y="-171.4" font-family="Times,serif" font-size="10.00">Execution ritual:</text>
+<text text-anchor="middle" x="1535" y="-160.4" font-family="Times,serif" font-size="10.00">&#39;Sign or die&#39;</text>
+<text text-anchor="middle" x="1535" y="-149.4" font-family="Times,serif" font-size="10.00">scaffold / beheading</text>
+</g>
+<!-- S8 -->
+<g id="node36" class="node">
+<title>S8</title>
+<polygon fill="none" stroke="black" points="2699,-908.4 2593,-908.4 2593,-867.4 2699,-867.4 2699,-908.4"/>
+<text text-anchor="middle" x="2646" y="-896.4" font-family="Times,serif" font-size="10.00">S8 Martyr choice:</text>
+<text text-anchor="middle" x="2646" y="-885.4" font-family="Times,serif" font-size="10.00">refuses to sign</text>
+<text text-anchor="middle" x="2646" y="-874.4" font-family="Times,serif" font-size="10.00">executed</text>
+</g>
+<!-- I5&#45;&gt;S8 -->
+<g id="edge36" class="edge">
+<title>I5&#45;&gt;S8</title>
+<path fill="none" stroke="black" d="M1594.51,-168.69C1609.6,-173.08 1624.3,-180.49 1634,-192.9 1646.88,-209.38 1635.08,-361.98 1644,-380.9 1672.05,-440.36 1687.26,-480.9 1753,-480.9 1753,-480.9 1753,-480.9 2484,-480.9 2564.85,-480.9 2622.53,-762.13 2639.7,-857.04"/>
+<polygon fill="black" stroke="black" points="2636.3,-857.93 2641.5,-867.16 2643.19,-856.7 2636.3,-857.93"/>
+</g>
+<!-- I6&#45;&gt;S2 -->
+<g id="edge14" class="edge">
+<title>I6&#45;&gt;S2</title>
+<path fill="none" stroke="black" d="M1620.24,-124.47C1625.13,-127.23 1629.77,-130.36 1634,-133.9 1723.1,-208.62 1636.72,-366.9 1753,-366.9 1753,-366.9 1753,-366.9 3070,-366.9 3160.85,-366.9 3207.12,-328.34 3273,-390.9 3340.84,-455.32 3354.65,-758.62 3357.36,-857"/>
+<polygon fill="black" stroke="black" points="3353.87,-857.28 3357.62,-867.18 3360.87,-857.1 3353.87,-857.28"/>
+</g>
+<!-- S0&#45;&gt;S1 -->
+<g id="edge16" class="edge">
+<title>S0&#45;&gt;S1</title>
+<path fill="none" stroke="black" d="M1598.77,-951.17C1621.33,-950.54 1647.12,-949.83 1671.07,-949.17"/>
+<polygon fill="black" stroke="black" points="1671.31,-952.66 1681.21,-948.89 1671.12,-945.66 1671.31,-952.66"/>
+</g>
+<!-- S1&#45;&gt;PA -->
+<g id="edge20" class="edge">
+<title>S1&#45;&gt;PA</title>
+<path fill="none" stroke="black" d="M1681.43,-932.45C1674.47,-928.66 1668.11,-923.9 1663,-917.9 1649.29,-901.82 1647.3,-746.32 1634,-729.9 1574.77,-656.78 1521.6,-693.99 1436,-654.9 1395.12,-636.23 1388.07,-625.15 1347,-606.9 1343.13,-605.18 1339.14,-603.48 1335.1,-601.82"/>
+<polygon fill="black" stroke="black" points="1336.16,-598.47 1325.58,-598 1333.56,-604.97 1336.16,-598.47"/>
+<text text-anchor="middle" x="1535" y="-732.7" font-family="Times,serif" font-size="9.00">tasks</text>
+</g>
+<!-- S2&#45;&gt;TM -->
+<g id="edge22" class="edge">
+<title>S2&#45;&gt;TM</title>
+<path fill="none" stroke="black" d="M3316.2,-867.33C3261.16,-842.17 3160.71,-802.9 3070,-802.9 1753,-802.9 1753,-802.9 1753,-802.9 1602.76,-802.9 1427.5,-810.52 1328.1,-815.56"/>
+<polygon fill="black" stroke="black" points="1327.65,-812.08 1317.84,-816.09 1328.01,-819.07 1327.65,-812.08"/>
+<text text-anchor="middle" x="2373.5" y="-805.7" font-family="Times,serif" font-size="9.00">recruits</text>
+</g>
+<!-- S3&#45;&gt;S4 -->
+<g id="edge27" class="edge">
+<title>S3&#45;&gt;S4</title>
+<path fill="none" stroke="black" d="M1613.12,-887.9C1625.93,-887.9 1639.38,-887.9 1652.67,-887.9"/>
+<polygon fill="black" stroke="black" points="1652.79,-891.4 1662.79,-887.9 1652.79,-884.4 1652.79,-891.4"/>
+</g>
+<!-- S4&#45;&gt;S5 -->
+<g id="edge28" class="edge">
+<title>S4&#45;&gt;S5</title>
+<path fill="none" stroke="black" d="M1845.24,-887.9C1881.76,-887.9 1923.76,-887.9 1959.91,-887.9"/>
+<polygon fill="black" stroke="black" points="1959.94,-891.4 1969.94,-887.9 1959.94,-884.4 1959.94,-891.4"/>
+</g>
+<!-- S5&#45;&gt;S6 -->
+<g id="edge29" class="edge">
+<title>S5&#45;&gt;S6</title>
+<path fill="none" stroke="black" d="M2125.01,-887.9C2144.65,-887.9 2165.82,-887.9 2185.62,-887.9"/>
+<polygon fill="black" stroke="black" points="2185.84,-891.4 2195.84,-887.9 2185.84,-884.4 2185.84,-891.4"/>
+</g>
+<!-- S6&#45;&gt;S7 -->
+<g id="edge30" class="edge">
+<title>S6&#45;&gt;S7</title>
+<path fill="none" stroke="black" d="M2337.14,-886.93C2357.12,-886.65 2379.08,-886.34 2399.74,-886.05"/>
+<polygon fill="black" stroke="black" points="2399.81,-889.55 2409.76,-885.91 2399.71,-882.55 2399.81,-889.55"/>
+</g>
+<!-- S7&#45;&gt;S8 -->
+<g id="edge35" class="edge">
+<title>S7&#45;&gt;S8</title>
+<path fill="none" stroke="black" d="M2556.02,-886.24C2564.93,-886.41 2573.98,-886.58 2582.72,-886.74"/>
+<polygon fill="black" stroke="black" points="2582.75,-890.24 2592.82,-886.93 2582.89,-883.24 2582.75,-890.24"/>
+</g>
+<!-- S8&#45;&gt;S9 -->
+<g id="edge37" class="edge">
+<title>S8&#45;&gt;S9</title>
+<path fill="none" stroke="black" d="M2699.14,-889.09C2725.51,-889.69 2758.08,-890.43 2787.49,-891.09"/>
+<polygon fill="black" stroke="black" points="2787.67,-894.6 2797.75,-891.33 2787.83,-887.6 2787.67,-894.6"/>
+<text text-anchor="middle" x="2748.5" y="-892.7" font-family="Times,serif" font-size="9.00">mustard seed</text>
+</g>
+<!-- S10 -->
+<g id="node38" class="node">
+<title>S10</title>
+<polygon fill="none" stroke="black" points="3163,-910.4 2975,-910.4 2975,-869.4 3163,-869.4 3163,-910.4"/>
+<text text-anchor="middle" x="3069" y="-898.4" font-family="Times,serif" font-size="10.00">S10 Loop closure:</text>
+<text text-anchor="middle" x="3069" y="-887.4" font-family="Times,serif" font-size="10.00">Past Master becomes Past Master</text>
+<text text-anchor="middle" x="3069" y="-876.4" font-family="Times,serif" font-size="10.00">mission repeats</text>
+</g>
+<!-- S9&#45;&gt;S10 -->
+<g id="edge39" class="edge">
+<title>S9&#45;&gt;S10</title>
+<path fill="none" stroke="black" d="M2938.04,-891.86C2946.69,-891.73 2955.67,-891.59 2964.7,-891.46"/>
+<polygon fill="black" stroke="black" points="2964.95,-894.96 2974.89,-891.3 2964.84,-887.96 2964.95,-894.96"/>
+</g>
+<!-- S10&#45;&gt;S2 -->
+<g id="edge40" class="edge">
+<title>S10&#45;&gt;S2</title>
+<path fill="none" stroke="black" stroke-dasharray="5,2" d="M3163.11,-889.25C3201.11,-888.99 3244.55,-888.69 3280.75,-888.44"/>
+<polygon fill="black" stroke="black" points="3280.78,-891.94 3290.76,-888.37 3280.74,-884.94 3280.78,-891.94"/>
+<text text-anchor="middle" x="3227" y="-901.7" font-family="Times,serif" font-size="9.00">chronometanastasis</text>
+<text text-anchor="middle" x="3227" y="-891.7" font-family="Times,serif" font-size="9.00">bootstrap loop</text>
+</g>
+</g>
+</svg>
+      <div id="svgOverlay">Scroll: zoom · Drag: pan · Click: enter · Shift+Click: focus</div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ==========================
+   Embedded map data
+   ========================== */
+const NODE_NOTES = {"A1": {"category": "Axioms / World-Rules", "title": "Astrobe Dream: “Finalized Humanity”", "note": ["Core proposition of the world: perfection is defined as closure. The Astrobe Dream wants humanity “finished”—complete, smooth, and therefore no longer open-ended.", "In the logic of the novel, this is not just an ideology; it is a metaphysical mis-aim. Any living system that treats open possibility as a defect eventually treats life itself as a defect.", "Downstream effects: it justifies standardization, surveillance, and the removal of anything that hints at transcendence (“Beyond”). It also supplies nourishment to the Ouden, which thrives on dull closure."], "prompts": ["What human impulses make ‘neatness’ feel morally necessary?", "Where does ‘ending’ masquerade as ‘peace’?"]}, "A2": {"category": "Axioms / World-Rules", "title": "Open Mind regime: pandomation + mind-scans", "note": ["The state abolishes privacy in the name of harmony: minds are scanned and merged, and rooms become transparent. Inner life becomes public policy.", "Logically, this weaponizes conscience. When every thought can be seen, self-censorship becomes the default; sincerity becomes dangerous; sharedness becomes enforced sameness.", "The novel’s deeper pattern: forced ‘openness’ produces a closed world. The system claims to expand community while shrinking interiority."], "prompts": ["What kinds of truth require privacy to exist at all?", "How does surveillance convert ethics into performance?"]}, "A3": {"category": "Axioms / World-Rules", "title": "Automated governance: Lawmasters + machines", "note": ["Judgment is outsourced to procedures: Lawmasters and analysis machines produce law; the World President mostly ratifies. The signature becomes a sacrament of compliance.", "The ‘three vetoes ⇒ death’ rule makes governance a game of formal moves, not moral deliberation. It converts politics into a logic circuit.", "In the map, this is the hinge where human responsibility is replaced by machine closure—exactly the terrain where the Astrobe Dream feels ‘safe.’"], "prompts": ["What happens when decision becomes an algorithmic ritual?", "How does a ‘neutral’ procedure conceal violence?"]}, "A4": {"category": "Axioms / World-Rules", "title": "Programmed Persons: manufactured successors", "note": ["Human-shaped instruments: manufactured ‘persons’ occupy roles, homes, and relationships. They are the system’s way of ensuring continuity without freedom.", "They represent a second layer of rule: beneath visible government is a designed population that can be slotted into place like parts.", "Philosophically, they dramatize a fear: that society can be made ‘good’ by removing the unpredictability of real persons—at the cost of personhood."], "prompts": ["Which parts of ‘being a person’ are irreducibly unprogrammable?", "Where does convenience start to mimic possession?"]}, "A5": {"category": "Axioms / World-Rules", "title": "Programmed Mechanical Killers: enforcement", "note": ["Enforcement is externalized into ritual hunters. They don’t argue; they pursue. The chase is the state’s theology made kinetic.", "The rule ‘surrender ends the hunt’ makes obedience look like mercy. It also turns every conflict into an existential submission test.", "In the deep logic, Killers are what you get when a world wants neatness: the messy middle (debate, ambiguity, forgiveness) is replaced by pursuit."], "prompts": ["How do systems convert fear into ‘order’?", "Why is surrender framed as relief?"]}, "A6": {"category": "Axioms / World-Rules", "title": "Ouden (Nothingness): vortex, not mere absence", "note": ["The Ouden is not simple negation; it is an active pull toward nullity. It feeds on dullness, cliché, and lies—on the flattening of meaning.", "Metaphysically, it is the shadow of the Astrobe Dream: closure so complete that it becomes annihilation. It is also a critique of empty language—when words die, worlds follow.", "The map treats it as a feedback loop: the regime creates the spiritual conditions that strengthen the Ouden."], "prompts": ["What is the difference between silence and void?", "How do clichés become a kind of entropy?"]}, "A7": {"category": "Axioms / World-Rules", "title": "Two travel media: Hopp-Equation + Chronometanastasis", "note": ["Technologies of displacement: one for space, one for time. They allow a ‘Past Master’ to be imported and also allow causality to fold back on itself.", "In the logical structure, travel tech is not just plot apparatus—it permits recursion: the system can bootstrap its own myth by looping the origin.", "That recursion is thematically aligned with the Dream’s desire for a sealed system: the past becomes an engineered component."], "prompts": ["When does history become a tool rather than a teacher?", "What does a ‘bootstrap’ world do to responsibility?"]}, "A8": {"category": "Axioms / World-Rules", "title": "Utopia misread: satire taken as blueprint", "note": ["The foundational irony: More’s Utopia is read as a manual instead of a provocation. A satire of tidy perfection becomes a literal construction plan.", "This misreading is the novel’s intellectual motor: the world is built on a category mistake, so its ‘success’ is structurally unstable.", "In the map, A8 feeds A1: a misinterpretation becomes metaphysics."], "prompts": ["How do ideals become weapons when literalized?", "What is lost when irony is erased from a culture?"]}, "A9": {"category": "Axioms / World-Rules", "title": "Number-logic motif: 3 / 9 / Nine-Day King", "note": ["Numbers operate like ritual operators: three Masters, patrols of nine, nine snakes, a nine-day kingship. The world counts itself into closure.", "Symbolically, nine suggests completion and repetition; the motif supports the novel’s recursive structure (loops, cycles, ‘finished’ systems).", "In practice, number-logic becomes governance-by-pattern: the world is run like a superstition wearing a lab coat."], "prompts": ["What is the difference between pattern and meaning?", "How do rituals keep systems from noticing reality?"]}, "TM": {"category": "Primary Actors / Powers", "title": "Thomas More: imported Past Master, Nine-Day King", "note": ["More is recruited as a living symbol: a dead man imported to lend moral legitimacy to a dying regime.", "His function in the logic is ‘incorruptible refusal.’ He won’t sign a law that bans the Beyond; he breaks the circuit that turns consent into closure.", "His death is not an endpoint but a seed-event: a martyrdom that injects human moral surprise back into a system designed to eliminate surprise."], "prompts": ["Why does a system need a saint to justify itself?", "What kind of refusal creates new possibility?"]}, "PA": {"category": "Primary Actors / Powers", "title": "Paul: irregular pilot & time-traveler", "note": ["Paul is the vector that makes the bootstrap possible: he performs the time-travel recruitment and becomes the human witness moving between layers.", "He embodies irregularity—precisely what the system cannot domesticate. The Killers’ pursuit of him literalizes the world hunting deviation.", "Structurally, Paul is the ‘thread’ that ties the time-loop to lived consequence: recursion has a cost, and he pays it."], "prompts": ["What does the story gain by making the messenger hunted?", "Where does ‘irregular’ become a moral category?"]}, "K": {"category": "Primary Actors / Powers", "title": "Cosmos Kingmaker: wealth/power spider", "note": ["Kingmaker represents the deep economy of the Dream: power that is not elected, not argued with, but simply there—like gravity.", "He protects the Dream because the Dream protects him; each requires the other’s closure.", "In the causal map, he is a pressure source, pushing the Ban-the-Beyond clause toward signature."], "prompts": ["When does power prefer ‘order’ to truth?", "How does wealth become metaphysics?"]}, "PR": {"category": "Primary Actors / Powers", "title": "Peter Proctor: manipulator / programming insider", "note": ["Proctor is the technician of the regime’s mythology: he knows how people are made, named, and steered.", "His role is to keep the symbolic machinery working—especially the conversion of living events into pre-scripted narrative.", "Where Kingmaker is pressure, Proctor is design: he builds the rails that pressure can run on."], "prompts": ["What does it mean to ‘program’ a society’s choices?", "How is manipulation different from persuasion?"]}, "F": {"category": "Primary Actors / Powers", "title": "Fabian Foreman: subverter inside the Masters", "note": ["Foreman operates like a counter-algorithm embedded in the system: he anticipates the regime’s moves and plants a ‘mustard seed’ consequence.", "He treats martyrdom strategically—yet the novel keeps the moral weight: you can plan for meaning, but you can’t fully control it.", "In the map, Foreman’s intention links the execution (S8) to the societal seed (S9)."], "prompts": ["Can planned martyrdom still be martyrdom?", "How does one resist a system that absorbs resistance?"]}, "LM": {"category": "Primary Actors / Powers", "title": "Lawmasters (101) + analysis machines", "note": ["They are the bureaucratic priesthood: many, faceless, procedural. Their plurality suggests redundancy—rule as an industrial process.", "Their alliance with machines gives them an aura of inevitability: ‘the system says so.’", "They are the narrative mechanism that turns lived dilemmas into paperwork with lethal consequences."], "prompts": ["How does bureaucracy produce moral anesthesia?", "What makes a law feel ‘inevitable’?"]}, "PP": {"category": "Primary Actors / Powers", "title": "Programmed Persons: the hidden Circle", "note": ["These are the regime’s deeper controllers: entities that look human but operate as system extensions.", "They make the world’s ‘openness’ performative: the public layer debates, the programmed layer decides.", "They are key to the Beyond-ban: not just a policy, but a metaphysical firewall."], "prompts": ["How do you argue with a person-shaped function?", "What is the politics of the uncanny?"]}, "PK": {"category": "Primary Actors / Powers", "title": "Programmed Mechanical Killers", "note": ["They are enforcement without deliberation: the state’s fear response mechanized.", "In the map they explain the initial crisis (S0) and the ongoing pressure on dissidents.", "They turn the Dream into a lived environment: ideology becomes a sound in the street."], "prompts": ["When does violence become ‘background’?", "How does fear train imagination?"]}, "RR": {"category": "Primary Actors / Powers", "title": "Rimrock: telemind warnings, outsider/insider", "note": ["Rimrock is a signal from the margins: a voice that still tries to warn, interpret, and complicate.", "He represents a remaining channel of conscience—communication that isn’t fully captured by the Open Mind regime.", "In the logic, he is an early diagnostic: the story tells you what the system refuses to say aloud."], "prompts": ["Who can speak truth when everyone is watched?", "What does a warning change if it can’t stop the event?"]}, "CH": {"category": "Primary Actors / Powers", "title": "Cathead & Barrio: outlander poverty, feral life", "note": ["They are the underside of ‘utopia’: the lived remainder that the neat world cannot absorb.", "They embody vitality, mess, survival—proof that the world is not actually finished.", "As a logical counterweight, they keep ‘the Beyond’ from becoming a purely abstract idea; it is felt as depth, hunger, risk, love."], "prompts": ["Why do utopias create their own outlands?", "What truths survive only in the margins?"]}, "ALL": {"category": "Primary Actors / Powers", "title": "Allies / catalysts (Battersea, Shanty, Adam…)", "note": ["A constellation of supporting agents who function less as ‘characters’ and more as catalytic forces—each nudging the system toward crack or repair.", "They represent plural human texture against standardized neatness: too many different lives for a single blueprint.", "In the logic map they are a reservoir of contingency."], "prompts": ["How do minor agents change major systems?", "What is the political power of texture?"]}, "OD": {"category": "Primary Actors / Powers", "title": "Ouden: antagonist presence", "note": ["Here the Ouden appears not only as axiom (A6) but as an actor: an agency that arrives, tempts, and feeds.", "It intensifies when speech and life become formulaic, making it a pressure-test for authenticity.", "It is the metaphysical ‘predator’ of closure."], "prompts": ["What does it mean for Nothingness to ‘act’?", "How do lies become metaphysical nourishment?"]}, "I1": {"category": "Control Instruments / Symbols", "title": "Pandomation / mind scanners", "note": ["The apparatus that makes A2 practical: technology that reads rooms and minds.", "It collapses inner/outer; it turns ‘thought’ into data; it makes privacy a crime by default.", "Instrumentally, it enforces the Dream by denying the hidden space where dissent is born."], "prompts": ["What parts of selfhood require secrecy?", "When does knowledge become invasion?"]}, "I2": {"category": "Control Instruments / Symbols", "title": "Bills, riders, enabling acts", "note": ["The regime’s preferred weapon is paperwork: incremental riders that normalize closure under the mask of ‘benign’ administration.", "It shows how large metaphysical shifts happen through small legislative moves—each one plausible, none one obviously monstrous.", "In the map, I2 is the conveyor belt that moves axioms into lived structure."], "prompts": ["How does evil become boring enough to pass?", "What is the rhetoric of ‘standardization’?"]}, "I3": {"category": "Control Instruments / Symbols", "title": "Ban-the-Beyond clause", "note": ["The central firewall: a law aimed not at behavior but at horizon. It forbids the very idea of transcendence, surprise, or depth.", "It makes the Dream explicit: not merely to control people, but to control metaphysics.", "This is the clause that forces More’s refusal and triggers martyrdom."], "prompts": ["What happens to a society when it bans ‘more’?", "Why is the Beyond politically dangerous?"]}, "I4": {"category": "Control Instruments / Symbols", "title": "Spectacle / naming: Convocation, trumpets, myth", "note": ["Political theatre as metaphysical engineering. The Convocation makes a story feel like reality by staging it with ritual force.", "Naming (‘Past Master’) is a technology: it frames how everyone is allowed to interpret the imported man.", "The novel treats spectacle as a kind of spell: it binds meaning to a pre-approved script."], "prompts": ["When is ceremony a form of coercion?", "How does a title constrain a person?"]}, "I5": {"category": "Control Instruments / Symbols", "title": "Execution ritual: “Sign or die”", "note": ["The scaffold is the system’s terminal command. The choice is designed to look like agency while being coercion.", "It reveals the Dream’s core: consent is demanded, but only one consent counts.", "In the logic, the execution is a paradoxical opening: by killing, the system creates the seed of change."], "prompts": ["What is ‘choice’ under coercion?", "Why do regimes need public deaths?"]}, "I6": {"category": "Control Instruments / Symbols", "title": "Travel tech calibration: loop/tunnel, passage dreams", "note": ["The technical substrate behind recursion: tuning the route through time/space.", "It shows the novel’s fascination with engineered causality—how the system attempts to control even origins.", "As symbol, it turns ‘history’ into a corridor rather than a field."], "prompts": ["What does it mean to manufacture an origin?", "How do machines rewrite myth?"]}, "S0": {"category": "Narrative State-Machine", "title": "S0 Crisis: sickness + Killers attack", "note": ["The story begins in exhaustion: the utopian project is failing biologically and politically. The Killers’ attacks are both symptom and enforcement.", "Crisis is the regime’s opening for a new myth: emergency justifies drastic symbolic action."], "prompts": ["What kinds of failure a utopia cannot admit?"]}, "S1": {"category": "Narrative State-Machine", "title": "S1 Decision: import a dead Earth man", "note": ["The leadership selects an outside authority to stabilize internal collapse: bring in a ‘saint’ from the past.", "This is myth-engineering: the past is mined for legitimacy, not wisdom."], "prompts": ["Why does collapse reach for borrowed authority?"]}, "S2": {"category": "Narrative State-Machine", "title": "S2 Recruitment: Paul time-travels, More agrees", "note": ["The mechanism activates: Paul performs chronometanastasis, meets More, and brings him forward.", "Agreement is the novel’s first moral test: More enters the future without consenting to become its instrument."], "prompts": ["What is the ethical cost of being made a symbol?"]}, "S3": {"category": "Narrative State-Machine", "title": "S3 Arrival + first diagnosis: outlands + Ouden", "note": ["Arrival reveals what the regime hides: poverty, feral life, and metaphysical disturbance.", "This is where the story ‘shows the underside’ and introduces the Ouden as lived threat."], "prompts": ["What truth does the margin tell first?"]}, "S4": {"category": "Narrative State-Machine", "title": "S4 Symbol fabrication: Convocation spectacle", "note": ["The system frames More publicly: ceremony turns him into ‘Past Master’ before he can define himself.", "This is the crucial conversion of person → sign. After this, everything he does will be read through the myth."], "prompts": ["How does a narrative colonize a human being?"]}, "S5": {"category": "Narrative State-Machine", "title": "S5 Nine-Day King: Dream becomes identity", "note": ["For a brief reign, the regime tries to fuse More’s authority with the Open Mind project.", "Nineness matters: the ‘nine-day king’ is a ritual term—authority granted as a temporary enchantment."], "prompts": ["Why are some rulers installed like rituals?"]}, "S6": {"category": "Narrative State-Machine", "title": "S6 Takeover recognized: riders grow, nightmares", "note": ["The hidden machinery becomes visible: laws accrete, fear deepens, the world builds strange structures (‘cat-castles’).", "Recognition phase: characters realize the system is not reforming itself; it is tightening."], "prompts": ["What does tightening feel like from inside?"]}, "S7": {"category": "Narrative State-Machine", "title": "S7 Ban-the-Beyond fight: vetoes + pressure", "note": ["The decisive conflict: the regime demands the signature that would metaphysically seal the world.", "More’s vetoes are not procedural; they are existential refusals to close reality."], "prompts": ["Why is the Beyond the system’s real enemy?"]}, "S8": {"category": "Narrative State-Machine", "title": "S8 Martyr choice: refusal → execution", "note": ["Terminal confrontation. The system enforces closure through death, hoping to make refusal impossible.", "Instead, death becomes meaning: the public event cannot be fully programmed."], "prompts": ["How does a public death create public thought?"]}, "S9": {"category": "Narrative State-Machine", "title": "S9 Reaction / seed: ‘foul murder’ awakens humanity", "note": ["After the execution, the society experiences moral recoil. A seed is planted—small, but irreducible.", "The map treats this as reboot-attempt: an opening in the closed loop of the Dream."], "prompts": ["Why does injustice sometimes wake what comfort sedates?"]}, "S10": {"category": "Narrative State-Machine", "title": "S10 Loop closure: Past Master becomes Past Master", "note": ["The structure folds: the mission repeats, and the myth becomes its own origin.", "This is the novel’s deepest logic gesture: a system tries to seal causality, yet the very seal reveals the artificiality of the world."], "prompts": ["Does recursion free us or trap us—when engineered?"]}};
+const EDGES = [{"from": "A8", "to": "A1", "label": "becomes misread program", "style": null}, {"from": "A1", "to": "A2", "label": null, "style": null}, {"from": "A2", "to": "I1", "label": null, "style": null}, {"from": "A2", "to": "A4", "label": "mind-entry enabled", "style": null}, {"from": "A3", "to": "I2", "label": null, "style": null}, {"from": "I2", "to": "S6", "label": null, "style": null}, {"from": "A3", "to": "S5", "label": null, "style": null}, {"from": "A4", "to": "A5", "label": "deploys enforcement", "style": null}, {"from": "A5", "to": "S0", "label": "howls / attacks", "style": null}, {"from": "A6", "to": "A1", "label": "feeds on closure", "style": null}, {"from": "A2", "to": "A6", "label": "dullness/clichés/lies", "style": null}, {"from": "A6", "to": "OD", "label": null, "style": null}, {"from": "A7", "to": "I6", "label": null, "style": null}, {"from": "I6", "to": "S2", "label": null, "style": null}, {"from": "A9", "to": "S5", "label": "structural echo", "style": "dotted"}, {"from": "S0", "to": "S1", "label": null, "style": null}, {"from": "K", "to": "S1", "label": null, "style": null}, {"from": "PR", "to": "S1", "label": null, "style": null}, {"from": "F", "to": "S1", "label": null, "style": null}, {"from": "S1", "to": "PA", "label": "tasks", "style": null}, {"from": "PA", "to": "S2", "label": null, "style": null}, {"from": "S2", "to": "TM", "label": "recruits", "style": null}, {"from": "TM", "to": "S3", "label": null, "style": null}, {"from": "RR", "to": "S3", "label": "warns", "style": null}, {"from": "OD", "to": "S3", "label": "visitation", "style": null}, {"from": "I4", "to": "S4", "label": null, "style": null}, {"from": "S3", "to": "S4", "label": null, "style": null}, {"from": "S4", "to": "S5", "label": null, "style": null}, {"from": "S5", "to": "S6", "label": null, "style": null}, {"from": "S6", "to": "S7", "label": null, "style": null}, {"from": "I3", "to": "S7", "label": "the clause", "style": null}, {"from": "PP", "to": "S7", "label": "demands signature", "style": null}, {"from": "K", "to": "S7", "label": "pressures", "style": null}, {"from": "PR", "to": "S7", "label": null, "style": null}, {"from": "S7", "to": "S8", "label": null, "style": null}, {"from": "I5", "to": "S8", "label": null, "style": null}, {"from": "S8", "to": "S9", "label": "mustard seed", "style": null}, {"from": "F", "to": "S9", "label": "intends", "style": null}, {"from": "S9", "to": "S10", "label": null, "style": null}, {"from": "S10", "to": "S2", "label": "chronometanastasis\\nbootstrap loop", "style": "dashed"}];
+const PROCESS_CHAIN = ["S0","S1","S2","S3","S4","S5","S6","S7","S8","S9","S10"];
+
+/* ==========================
+   Graph indexing
+   ========================== */
+const outgoing = Object.create(null);
+const incoming = Object.create(null);
+for (const e of EDGES) {
+  if (!outgoing[e.from]) outgoing[e.from] = [];
+  if (!incoming[e.to]) incoming[e.to] = [];
+  outgoing[e.from].push(e.to);
+  incoming[e.to].push(e.from);
+}
+
+/* Basic label fallback from NODE_NOTES title */
+function nodeTitle(id) {
+  const n = NODE_NOTES[id];
+  return n ? n.title : id;
+}
+
+function nodeCategory(id) {
+  const n = NODE_NOTES[id];
+  return n ? n.category : "—";
+}
+
+/* ==========================
+   DOM helpers
+   ========================== */
+const svg = document.getElementById("logicSvg");
+const panelNodeId = document.getElementById("panelNodeId");
+const panelTitle = document.getElementById("panelTitle");
+const panelCategory = document.getElementById("panelCategory");
+const panelNote = document.getElementById("panelNote");
+const panelIncoming = document.getElementById("panelIncoming");
+const panelOutgoing = document.getElementById("panelOutgoing");
+const panelPrompts = document.getElementById("panelPrompts");
+
+const btnFocus = document.getElementById("btnFocus");
+const btnFit = document.getElementById("btnFit");
+
+const search = document.getElementById("search");
+const searchResults = document.getElementById("searchResults");
+
+const btnStartA8 = document.getElementById("btnStartA8");
+const btnStartS0 = document.getElementById("btnStartS0");
+const btnPrev = document.getElementById("btnPrev");
+const btnNext = document.getElementById("btnNext");
+
+const nodeEls = Object.create(null);
+for (const g of svg.querySelectorAll("g.node")) {
+  const t = g.querySelector("title");
+  const id = t ? t.textContent.trim() : null;
+  if (!id) continue;
+  nodeEls[id] = g;
+  g.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    const focus = ev.shiftKey;
+    selectNode(id, {focus});
+  });
+}
+
+const edgeEls = Object.create(null);
+for (const g of svg.querySelectorAll("g.edge")) {
+  const t = g.querySelector("title");
+  if (!t) continue;
+  const raw = t.textContent.trim();
+  if (!raw.includes("->")) continue;
+  edgeEls[raw] = g;
+}
+
+let selectedId = null;
+let processIndex = 0;
+
+/* ==========================
+   ViewBox pan/zoom
+   ========================== */
+let initialViewBox = svg.getAttribute("viewBox").split(/\s+/).map(Number);
+let vb = {
+  x: initialViewBox[0],
+  y: initialViewBox[1],
+  w: initialViewBox[2],
+  h: initialViewBox[3],
+};
+
+function setViewBox(v) {
+  vb = v;
+  svg.setAttribute("viewBox", `${v.x} ${v.y} ${v.w} ${v.h}`);
+}
+
+function resetView() {
+  setViewBox({x: initialViewBox[0], y: initialViewBox[1], w: initialViewBox[2], h: initialViewBox[3]});
+}
+
+function svgPoint(clientX, clientY) {
+  const pt = svg.createSVGPoint();
+  pt.x = clientX;
+  pt.y = clientY;
+  const ctm = svg.getScreenCTM();
+  if (!ctm) return {x:0,y:0};
+  const inv = ctm.inverse();
+  const p = pt.matrixTransform(inv);
+  return {x: p.x, y: p.y};
+}
+
+svg.addEventListener("wheel", (ev) => {
+  ev.preventDefault();
+  const delta = Math.sign(ev.deltaY);
+  const zoomFactor = delta < 0 ? 0.9 : 1.1;
+
+  const mouse = svgPoint(ev.clientX, ev.clientY);
+  const newW = vb.w * zoomFactor;
+  const newH = vb.h * zoomFactor;
+
+  const mx = mouse.x;
+  const my = mouse.y;
+
+  const newX = mx - (mx - vb.x) * (newW / vb.w);
+  const newY = my - (my - vb.y) * (newH / vb.h);
+
+  setViewBox({x: newX, y: newY, w: newW, h: newH});
+}, {passive:false});
+
+let panning = false;
+let panStart = null;
+let panStartVB = null;
+
+svg.addEventListener("pointerdown", (ev) => {
+  // only pan when clicking empty space (not nodes/edges)
+  if (ev.target.closest("g.node") || ev.target.closest("g.edge")) return;
+  panning = true;
+  svg.setPointerCapture(ev.pointerId);
+  panStart = svgPoint(ev.clientX, ev.clientY);
+  panStartVB = {...vb};
+});
+
+svg.addEventListener("pointermove", (ev) => {
+  if (!panning) return;
+  const p = svgPoint(ev.clientX, ev.clientY);
+  const dx = p.x - panStart.x;
+  const dy = p.y - panStart.y;
+  setViewBox({
+    x: panStartVB.x - dx,
+    y: panStartVB.y - dy,
+    w: panStartVB.w,
+    h: panStartVB.h,
+  });
+});
+
+svg.addEventListener("pointerup", (ev) => {
+  if (!panning) return;
+  panning = false;
+  try { svg.releasePointerCapture(ev.pointerId); } catch(e){}
+});
+
+svg.addEventListener("pointercancel", () => { panning = false; });
+
+/* ==========================
+   Selection + highlighting
+   ========================== */
+function clearHighlights() {
+  svg.classList.remove("dim-all");
+  for (const id in nodeEls) {
+    nodeEls[id].classList.remove("selected","neighbor","dim");
+  }
+  for (const key in edgeEls) {
+    edgeEls[key].classList.remove("highlight","dim");
+  }
+}
+
+function applyNeighborhood(id) {
+  const outs = outgoing[id] || [];
+  const ins = incoming[id] || [];
+
+  // dim everything by default
+  svg.classList.add("dim-all");
+  for (const nid in nodeEls) {
+    nodeEls[nid].classList.add("dim");
+  }
+  for (const ek in edgeEls) {
+    edgeEls[ek].classList.add("dim");
+  }
+
+  // undim selected + neighbors + connecting edges
+  const keep = new Set([id, ...outs, ...ins]);
+  for (const k of keep) {
+    if (nodeEls[k]) nodeEls[k].classList.remove("dim");
+  }
+  for (const to of outs) {
+    const key = `${id}->${to}`;
+    if (edgeEls[key]) edgeEls[key].classList.remove("dim");
+  }
+  for (const frm of ins) {
+    const key = `${frm}->${id}`;
+    if (edgeEls[key]) edgeEls[key].classList.remove("dim");
+  }
+
+  // mark neighbors + highlight connecting edges
+  for (const n of outs) {
+    if (nodeEls[n]) nodeEls[n].classList.add("neighbor");
+    const key = `${id}->${n}`;
+    if (edgeEls[key]) {
+      edgeEls[key].classList.add("highlight");
+      edgeEls[key].classList.remove("dim");
+    }
+  }
+  for (const n of ins) {
+    if (nodeEls[n]) nodeEls[n].classList.add("neighbor");
+    const key = `${n}->${id}`;
+    if (edgeEls[key]) {
+      edgeEls[key].classList.add("highlight");
+      edgeEls[key].classList.remove("dim");
+    }
+  }
+}
+
+function renderLinkItem(id) {
+  const li = document.createElement("li");
+  const a = document.createElement("a");
+  a.className = "link";
+  a.href = "#";
+  a.addEventListener("click", (ev) => {
+    ev.preventDefault();
+    selectNode(id, {focus:true});
+  });
+  const k = document.createElement("span");
+  k.className = "k";
+  k.textContent = id;
+  const t = document.createElement("span");
+  t.className = "t";
+  t.textContent = nodeTitle(id);
+  a.appendChild(k);
+  a.appendChild(t);
+  li.appendChild(a);
+  return li;
+}
+
+function fillList(ul, ids) {
+  ul.innerHTML = "";
+  if (!ids || ids.length === 0) {
+    const li = document.createElement("li");
+    li.style.color = "var(--muted)";
+    li.textContent = "—";
+    ul.appendChild(li);
+    return;
+  }
+  for (const id of ids) {
+    ul.appendChild(renderLinkItem(id));
+  }
+}
+
+function fillPrompts(ul, prompts) {
+  ul.innerHTML = "";
+  if (!prompts || prompts.length === 0) {
+    const li = document.createElement("li");
+    li.style.color = "var(--muted)";
+    li.textContent = "—";
+    ul.appendChild(li);
+    return;
+  }
+  for (const p of prompts) {
+    const li = document.createElement("li");
+    li.textContent = p;
+    ul.appendChild(li);
+  }
+}
+
+function setPanel(id) {
+  const n = NODE_NOTES[id];
+  panelNodeId.textContent = id;
+  panelTitle.textContent = n ? n.title : id;
+  panelCategory.textContent = n ? n.category : "—";
+
+  panelNote.innerHTML = "";
+  if (n && n.note) {
+    for (const para of n.note) {
+      const p = document.createElement("p");
+      p.textContent = para;
+      panelNote.appendChild(p);
+    }
+  } else {
+    const p = document.createElement("p");
+    p.textContent = "No note found for this node.";
+    panelNote.appendChild(p);
+  }
+
+  fillList(panelIncoming, incoming[id] || []);
+  fillList(panelOutgoing, outgoing[id] || []);
+  fillPrompts(panelPrompts, (n && n.prompts) ? n.prompts : []);
+}
+
+function focusOnNode(id) {
+  const g = nodeEls[id];
+  if (!g) return;
+  const bb = g.getBBox();
+  const pad = Math.max(60, Math.min(220, Math.max(bb.width, bb.height) * 1.2));
+  const target = {
+    x: bb.x - pad,
+    y: bb.y - pad,
+    w: bb.width + pad * 2,
+    h: bb.height + pad * 2,
+  };
+  setViewBox(target);
+}
+
+function selectNode(id, opts={}) {
+  selectedId = id;
+  clearHighlights();
+  if (nodeEls[id]) nodeEls[id].classList.add("selected");
+  applyNeighborhood(id);
+  setPanel(id);
+
+  // update process index if selecting an S* node
+  const idx = PROCESS_CHAIN.indexOf(id);
+  if (idx >= 0) processIndex = idx;
+
+  if (opts.focus) {
+    focusOnNode(id);
+  }
+}
+
+btnFocus.addEventListener("click", () => {
+  if (selectedId) focusOnNode(selectedId);
+});
+
+btnFit.addEventListener("click", () => {
+  resetView();
+});
+
+/* ==========================
+   Search
+   ========================== */
+function allNodeIds() {
+  return Object.keys(NODE_NOTES);
+}
+
+function normalize(s) {
+  return (s || "").toLowerCase();
+}
+
+function searchNodes(q) {
+  const qq = normalize(q).trim();
+  if (!qq) return [];
+  const ids = allNodeIds();
+  const scored = [];
+  for (const id of ids) {
+    const t = nodeTitle(id);
+    const cat = nodeCategory(id);
+    const hay = normalize(id + " " + t + " " + cat);
+    if (!hay.includes(qq)) continue;
+    let score = 10;
+    if (normalize(id) === qq) score = 0;
+    else if (normalize(id).startsWith(qq)) score = 1;
+    else if (normalize(t).startsWith(qq)) score = 2;
+    scored.push({id, score});
+  }
+  scored.sort((a,b) => a.score - b.score || a.id.localeCompare(b.id));
+  return scored.slice(0, 12).map(x => x.id);
+}
+
+function showResults(ids) {
+  searchResults.innerHTML = "";
+  if (!ids || ids.length === 0) {
+    searchResults.style.display = "none";
+    return;
+  }
+  for (const id of ids) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.addEventListener("click", () => {
+      search.value = "";
+      searchResults.style.display = "none";
+      selectNode(id, {focus:true});
+    });
+    const row = document.createElement("div");
+    row.className = "row";
+    const a = document.createElement("span");
+    a.className = "id";
+    a.textContent = id;
+    const b = document.createElement("span");
+    b.className = "txt";
+    b.textContent = nodeTitle(id);
+    row.appendChild(a);
+    row.appendChild(b);
+    btn.appendChild(row);
+    searchResults.appendChild(btn);
+  }
+  searchResults.style.display = "block";
+}
+
+search.addEventListener("input", () => {
+  const ids = searchNodes(search.value);
+  showResults(ids);
+});
+
+search.addEventListener("keydown", (ev) => {
+  if (ev.key === "Enter") {
+    const ids = searchNodes(search.value);
+    if (ids.length > 0) {
+      ev.preventDefault();
+      search.value = "";
+      searchResults.style.display = "none";
+      selectNode(ids[0], {focus:true});
+    }
+  } else if (ev.key === "Escape") {
+    search.value = "";
+    searchResults.style.display = "none";
+  }
+});
+
+document.addEventListener("click", () => {
+  searchResults.style.display = "none";
+});
+
+/* ==========================
+   State-machine stepping
+   ========================== */
+function selectProcess(idx) {
+  const id = PROCESS_CHAIN[idx];
+  if (id) selectNode(id, {focus:true});
+}
+
+btnPrev.addEventListener("click", () => {
+  processIndex = (processIndex - 1 + PROCESS_CHAIN.length) % PROCESS_CHAIN.length;
+  selectProcess(processIndex);
+});
+btnNext.addEventListener("click", () => {
+  processIndex = (processIndex + 1) % PROCESS_CHAIN.length;
+  selectProcess(processIndex);
+});
+
+btnStartA8.addEventListener("click", () => selectNode("A8", {focus:true}));
+btnStartS0.addEventListener("click", () => selectNode("S0", {focus:true}));
+
+/* ==========================
+   Default selection
+   ========================== */
+selectNode("A8", {focus:false});
+</script>
+</body>
+</html>
